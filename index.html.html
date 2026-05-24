@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RED EYES — Dark Files</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--black:#050505;--deep:#0E0E0E;--dark:#1A1A1A;--text:#F5F5F5;
+--red:#B31217;--mred:#7A0B0E;--yellow:#C9A227;--fog:#5F5F5F;
+}
+html{scroll-behavior:smooth}
+body{background:var(--black);color:var(--text);font-family:'Inter',sans-serif;overflow-x:hidden}
+
+/* GRAIN OVERLAY */
+body::before{
+content:'';position:fixed;top:0;left:0;width:100%;height:100%;
+background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+pointer-events:none;z-index:9999;opacity:0.4;mix-blend-mode:overlay;animation:grainShift 0.5s steps(1) infinite;
+}
+@keyframes grainShift{0%{transform:translate(0,0)}25%{transform:translate(-2px,1px)}50%{transform:translate(1px,-2px)}75%{transform:translate(-1px,2px)}100%{transform:translate(2px,-1px)}}
+
+/* NAV */
+nav{
+position:fixed;top:0;left:0;width:100%;z-index:1000;
+display:flex;align-items:center;justify-content:space-between;
+padding:1.2rem 3rem;transition:all 0.4s ease;
+}
+nav.scrolled{
+background:rgba(5,5,5,0.85);backdrop-filter:blur(16px);
+border-bottom:1px solid rgba(179,18,23,0.2);
+}
+.nav-logo{
+display:flex;align-items:center;gap:10px;text-decoration:none;
+}
+.nav-logo-img{
+width:40px;height:40px;border-radius:50%;
+background:var(--red);display:flex;align-items:center;justify-content:center;
+font-family:'Bebas Neue',sans-serif;font-size:14px;color:white;letter-spacing:1px;
+position:relative;overflow:hidden;
+}
+.nav-logo-img::after{
+content:'';position:absolute;top:0;left:0;width:100%;height:100%;
+background:radial-gradient(circle,rgba(255,255,255,0.1) 0%,transparent 70%);
+}
+.nav-logo-text{
+font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:3px;
+color:var(--text);
+}
+.nav-logo-text span{color:var(--red)}
+.nav-links{display:flex;gap:2rem;list-style:none;align-items:center}
+.nav-links a{
+color:rgba(245,245,245,0.7);text-decoration:none;font-size:0.75rem;
+letter-spacing:2px;text-transform:uppercase;transition:color 0.3s;font-weight:500;
+}
+.nav-links a:hover{color:var(--red)}
+.nav-cta{
+background:var(--red);color:white;padding:0.5rem 1rem;
+font-size:0.65rem;letter-spacing:2px;text-transform:uppercase;font-weight:600;
+border:none;cursor:pointer;transition:all 0.3s;font-family:'Inter',sans-serif;
+animation:pulse 2s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(179,18,23,0.4)}50%{box-shadow:0 0 0 8px rgba(179,18,23,0)}}
+.nav-cta:hover{background:var(--mred)}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:5px}
+.hamburger span{width:24px;height:2px;background:var(--text);transition:all 0.3s;display:block}
+
+/* HERO */
+.hero{
+position:relative;height:100vh;min-height:600px;
+display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.hero-bg{
+position:absolute;inset:0;
+background:linear-gradient(135deg,#0a0205 0%,#1a0608 30%,#050505 60%,#0d0408 100%);
+}
+.hero-img-overlay{
+position:absolute;inset:0;
+background:url('https://drive.google.com/uc?export=view&id=1Sa-Jr-YbCBosjoaZ1-tyAMvxwbM__F0x') center/cover no-repeat;
+opacity:0.35;mix-blend-mode:luminosity;
+animation:slowZoom 20s ease-in-out infinite alternate;
+}
+@keyframes slowZoom{from{transform:scale(1)}to{transform:scale(1.08)}}
+.hero-overlay{
+position:absolute;inset:0;
+background:linear-gradient(to bottom,rgba(5,5,5,0.3) 0%,rgba(5,5,5,0.1) 40%,rgba(5,5,5,0.85) 100%);
+}
+.hero-red-glow{
+position:absolute;bottom:-50px;left:50%;transform:translateX(-50%);
+width:600px;height:300px;
+background:radial-gradient(ellipse,rgba(179,18,23,0.15) 0%,transparent 70%);
+animation:glowPulse 3s ease-in-out infinite;
+}
+@keyframes glowPulse{0%,100%{opacity:0.5}50%{opacity:1}}
+.fog-layer{
+position:absolute;inset:0;
+background:linear-gradient(180deg,transparent 0%,rgba(10,2,4,0.3) 50%,transparent 100%);
+animation:fogMove 8s ease-in-out infinite alternate;
+}
+@keyframes fogMove{from{transform:translateY(0) scaleX(1)}to{transform:translateY(-20px) scaleX(1.05)}}
+.police-lights{
+position:absolute;top:0;left:0;width:100%;height:4px;
+background:linear-gradient(90deg,var(--red),var(--mred),transparent,var(--red),transparent);
+animation:lightsFlicker 4s linear infinite;opacity:0.6;
+}
+@keyframes lightsFlicker{0%,100%{opacity:0.6}10%{opacity:0.2}20%{opacity:0.8}30%{opacity:0.1}40%{opacity:0.7}50%{opacity:0.3}60%{opacity:0.9}70%{opacity:0.4}80%{opacity:0.6}90%{opacity:0.2}}
+
+.hero-content{position:relative;z-index:2;text-align:center;padding:0 2rem}
+.hero-eyebrow{
+font-size:0.65rem;letter-spacing:5px;text-transform:uppercase;
+color:var(--red);margin-bottom:1rem;opacity:0;
+animation:fadeUp 1s ease 0.5s forwards;
+}
+.hero-title{
+font-family:'Bebas Neue',sans-serif;font-size:clamp(5rem,15vw,12rem);
+line-height:0.9;letter-spacing:5px;color:var(--text);
+margin-bottom:0.5rem;opacity:0;
+animation:fadeUp 1s ease 0.8s forwards;
+text-shadow:0 0 60px rgba(179,18,23,0.3);
+}
+.hero-title span{
+color:transparent;-webkit-text-stroke:1px rgba(179,18,23,0.7);
+}
+.hero-sub{
+font-family:'Oswald',sans-serif;font-size:clamp(1rem,3vw,1.8rem);
+letter-spacing:8px;color:rgba(245,245,245,0.5);margin-bottom:0.8rem;
+opacity:0;animation:fadeUp 1s ease 1.1s forwards;text-transform:uppercase;
+}
+.hero-tagline{
+font-size:0.75rem;letter-spacing:3px;color:var(--yellow);opacity:0;
+animation:fadeUp 1s ease 1.4s forwards;margin-bottom:2.5rem;
+}
+.hero-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;opacity:0;animation:fadeUp 1s ease 1.7s forwards}
+.btn-primary{
+background:var(--red);color:white;padding:0.9rem 2.5rem;
+font-size:0.75rem;letter-spacing:3px;text-transform:uppercase;font-weight:600;
+border:none;cursor:pointer;font-family:'Inter',sans-serif;
+transition:all 0.3s;position:relative;overflow:hidden;
+}
+.btn-primary::before{
+content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;
+background:rgba(255,255,255,0.1);transition:left 0.3s;
+}
+.btn-primary:hover::before{left:100%}
+.btn-primary:hover{background:var(--mred);transform:translateY(-2px)}
+.btn-secondary{
+background:transparent;color:var(--text);padding:0.9rem 2.5rem;
+font-size:0.75rem;letter-spacing:3px;text-transform:uppercase;font-weight:600;
+border:1px solid rgba(245,245,245,0.3);cursor:pointer;font-family:'Inter',sans-serif;
+transition:all 0.3s;
+}
+.btn-secondary:hover{border-color:var(--red);color:var(--red);transform:translateY(-2px)}
+.hero-scroll{
+position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);
+font-size:0.6rem;letter-spacing:3px;text-transform:uppercase;color:var(--fog);
+display:flex;flex-direction:column;align-items:center;gap:0.5rem;z-index:2;
+animation:bounce 2s ease-in-out infinite;
+}
+.scroll-line{width:1px;height:40px;background:linear-gradient(to bottom,var(--red),transparent)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes bounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-8px)}}
+
+/* SECTIONS */
+section{padding:6rem 3rem}
+.section-label{
+font-size:0.6rem;letter-spacing:5px;text-transform:uppercase;color:var(--red);
+margin-bottom:1rem;display:flex;align-items:center;gap:1rem;
+}
+.section-label::after{content:'';flex:1;height:1px;background:rgba(179,18,23,0.3)}
+.section-title{
+font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,6vw,5rem);
+line-height:1;letter-spacing:3px;color:var(--text);margin-bottom:1rem;
+}
+
+/* LATEST EPISODE */
+.latest{background:var(--deep);position:relative;overflow:hidden}
+.latest::before{
+content:'';position:absolute;top:0;right:0;width:50%;height:100%;
+background:radial-gradient(ellipse at right,rgba(179,18,23,0.05) 0%,transparent 60%);
+}
+.latest-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+.latest-badge{
+display:inline-block;background:var(--red);color:white;
+font-size:0.6rem;letter-spacing:3px;text-transform:uppercase;padding:0.4rem 1rem;
+margin-bottom:1.5rem;font-weight:700;
+}
+.latest-title{
+font-family:'Bebas Neue',sans-serif;font-size:clamp(2rem,4vw,3.5rem);
+line-height:1;letter-spacing:2px;margin-bottom:1rem;
+}
+.latest-desc{
+font-size:0.9rem;color:rgba(245,245,245,0.6);line-height:1.8;margin-bottom:0.5rem;
+font-style:italic;
+}
+.latest-desc-hi{
+font-size:0.85rem;color:rgba(245,245,245,0.4);line-height:1.7;margin-bottom:2rem;
+}
+.latest-meta{
+display:flex;gap:2rem;margin-bottom:2rem;
+}
+.meta-item{font-size:0.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--fog)}
+.meta-item span{color:var(--yellow);display:block;font-size:0.75rem;margin-top:2px}
+.latest-visual{
+position:relative;aspect-ratio:16/9;background:var(--dark);overflow:hidden;
+}
+.latest-visual-bg{
+position:absolute;inset:0;
+background:linear-gradient(135deg,#1a0608 0%,#0d0408 50%,#050505 100%);
+}
+.latest-visual-num{
+position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+font-family:'Bebas Neue',sans-serif;font-size:8rem;color:rgba(179,18,23,0.1);
+letter-spacing:10px;user-select:none;
+}
+.latest-visual-title{
+position:absolute;bottom:1.5rem;left:1.5rem;right:1.5rem;
+font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:2px;
+}
+.latest-visual-overlay{
+position:absolute;inset:0;
+background:linear-gradient(to top,rgba(5,5,5,0.9) 0%,transparent 50%);
+}
+.play-btn{
+position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+width:64px;height:64px;border:2px solid rgba(179,18,23,0.6);border-radius:50%;
+display:flex;align-items:center;justify-content:center;cursor:pointer;
+transition:all 0.3s;background:rgba(179,18,23,0.1);
+}
+.play-btn::after{content:'';border:0;border-top:10px solid transparent;border-bottom:10px solid transparent;border-left:18px solid var(--red);margin-left:4px}
+.play-btn:hover{background:rgba(179,18,23,0.3);border-color:var(--red);transform:translate(-50%,-50%) scale(1.1)}
+.ep-number{
+position:absolute;top:1rem;left:1rem;
+font-size:0.6rem;letter-spacing:3px;text-transform:uppercase;
+background:var(--red);color:white;padding:0.3rem 0.8rem;
+}
+
+/* CASES */
+.cases{background:var(--black)}
+.cases-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3rem}
+.case-card{
+position:relative;overflow:hidden;cursor:pointer;
+background:var(--dark);transition:transform 0.4s;
+aspect-ratio:2/3;
+}
+.case-card:hover{transform:translateY(-6px)}
+.case-thumb{
+position:absolute;inset:0;transition:transform 0.6s;
+}
+.case-card:hover .case-thumb{transform:scale(1.08)}
+.case-thumb-bg{
+width:100%;height:100%;
+}
+.case-overlay{
+position:absolute;inset:0;
+background:linear-gradient(to top,rgba(5,5,5,0.95) 0%,rgba(5,5,5,0.4) 50%,transparent 100%);
+transition:all 0.4s;
+}
+.case-card:hover .case-overlay{background:linear-gradient(to top,rgba(5,5,5,1) 0%,rgba(5,5,5,0.6) 60%,rgba(179,18,23,0.1) 100%)}
+.case-glow{
+position:absolute;top:0;left:0;right:0;height:2px;background:var(--red);
+transform:scaleX(0);transition:transform 0.4s;transform-origin:left;
+}
+.case-card:hover .case-glow{transform:scaleX(1)}
+.case-content{position:absolute;bottom:0;left:0;right:0;padding:1.5rem}
+.case-cat{
+font-size:0.55rem;letter-spacing:3px;text-transform:uppercase;
+color:var(--red);margin-bottom:0.5rem;
+}
+.case-title{
+font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:2px;
+line-height:1;margin-bottom:0.6rem;
+}
+.case-teaser{
+font-size:0.75rem;color:rgba(245,245,245,0.5);line-height:1.5;margin-bottom:1rem;
+display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.case-footer{display:flex;align-items:center;justify-content:space-between}
+.case-duration{font-size:0.6rem;letter-spacing:2px;color:var(--fog)}
+.open-file{
+background:transparent;border:1px solid rgba(179,18,23,0.5);color:var(--red);
+font-size:0.55rem;letter-spacing:2px;text-transform:uppercase;
+padding:0.4rem 0.8rem;cursor:pointer;font-family:'Inter',sans-serif;
+transition:all 0.3s;font-weight:600;
+}
+.open-file:hover{background:var(--red);color:white;border-color:var(--red)}
+
+/* TIMELINE */
+.timeline{background:var(--deep);position:relative;overflow:hidden}
+.timeline::before{
+content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;
+background:linear-gradient(to bottom,transparent,rgba(179,18,23,0.5),transparent);
+transform:translateX(-50%);
+}
+.tl-items{display:flex;flex-direction:column;gap:3rem;margin-top:3rem;position:relative}
+.tl-item{display:grid;grid-template-columns:1fr 80px 1fr;gap:0;align-items:center}
+.tl-item:nth-child(even) .tl-content{grid-column:3;text-align:left}
+.tl-item:nth-child(even) .tl-empty{grid-column:1}
+.tl-item:nth-child(odd) .tl-content{grid-column:1;text-align:right}
+.tl-item:nth-child(odd) .tl-empty{grid-column:3}
+.tl-year{
+grid-column:2;text-align:center;
+font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:2px;color:var(--red);
+position:relative;
+}
+.tl-year::before{
+content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+width:12px;height:12px;background:var(--red);border-radius:50%;
+box-shadow:0 0 12px rgba(179,18,23,0.6);
+}
+.tl-content{padding:1.5rem;background:rgba(26,26,26,0.8);border:1px solid rgba(179,18,23,0.1);transition:border-color 0.3s}
+.tl-content:hover{border-color:rgba(179,18,23,0.4)}
+.tl-case-name{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:2px;margin-bottom:0.5rem}
+.tl-desc{font-size:0.75rem;color:rgba(245,245,245,0.5);line-height:1.6}
+.tl-tag{
+display:inline-block;background:rgba(179,18,23,0.15);border:1px solid rgba(179,18,23,0.3);
+color:var(--red);font-size:0.55rem;letter-spacing:2px;text-transform:uppercase;
+padding:0.2rem 0.6rem;margin-top:0.8rem;
+}
+.police-tape{
+position:absolute;width:120%;left:-10%;top:50%;transform:translateY(-50%) rotate(-2deg);
+background:var(--yellow);height:28px;display:flex;align-items:center;
+overflow:hidden;pointer-events:none;opacity:0.06;
+}
+.tape-text{
+font-family:'Oswald',sans-serif;font-size:10px;letter-spacing:4px;text-transform:uppercase;
+color:#000;white-space:nowrap;animation:tapeScroll 15s linear infinite;font-weight:700;
+}
+@keyframes tapeScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* QUOTE */
+.quote-section{background:var(--black);text-align:center;position:relative;overflow:hidden;padding:8rem 3rem}
+.quote-fog{
+position:absolute;inset:0;
+background:radial-gradient(ellipse at center,rgba(179,18,23,0.05) 0%,transparent 60%);
+}
+.quote-line{
+font-family:'Bebas Neue',sans-serif;
+font-size:clamp(3rem,12vw,9rem);
+letter-spacing:8px;line-height:0.95;
+color:transparent;-webkit-text-stroke:1px rgba(245,245,245,0.15);
+transition:all 0.6s;cursor:default;display:block;margin:0.2rem 0;
+}
+.quote-line:hover{
+color:var(--text);-webkit-text-stroke:1px transparent;
+text-shadow:0 0 60px rgba(179,18,23,0.2);
+}
+.quote-line.red{-webkit-text-stroke:1px rgba(179,18,23,0.4)}
+.quote-line.red:hover{color:var(--red);-webkit-text-stroke:1px transparent}
+.quote-sub{
+font-size:0.7rem;letter-spacing:5px;text-transform:uppercase;
+color:var(--fog);margin-top:3rem;
+}
+
+/* ABOUT */
+.about{background:var(--deep);position:relative;overflow:hidden}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center}
+.about-logo-area{
+display:flex;flex-direction:column;align-items:center;gap:2rem;
+}
+.about-logo-big{
+width:120px;height:120px;border-radius:50%;background:var(--red);
+display:flex;align-items:center;justify-content:center;position:relative;
+box-shadow:0 0 40px rgba(179,18,23,0.3);
+}
+.about-logo-big::after{
+content:'';position:absolute;inset:-4px;border-radius:50%;
+border:1px solid rgba(179,18,23,0.3);animation:rotate 10s linear infinite;
+}
+@keyframes rotate{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.about-logo-inner{
+font-family:'Bebas Neue',sans-serif;font-size:2.5rem;color:white;letter-spacing:2px;
+}
+.about-brand{
+font-family:'Bebas Neue',sans-serif;font-size:2.5rem;letter-spacing:5px;text-align:center;
+}
+.about-text p{
+font-size:0.9rem;color:rgba(245,245,245,0.6);line-height:1.9;margin-bottom:1rem;
+}
+.stats-row{display:flex;gap:3rem;margin-top:2rem}
+.stat{border-left:2px solid var(--red);padding-left:1rem}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:2.5rem;color:var(--red)}
+.stat-label{font-size:0.6rem;letter-spacing:3px;text-transform:uppercase;color:var(--fog)}
+
+/* NEWSLETTER */
+.newsletter{background:var(--black);text-align:center;padding:6rem 3rem}
+.nl-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(2rem,5vw,4rem);letter-spacing:3px;margin-bottom:1rem}
+.nl-sub{font-size:0.8rem;color:var(--fog);margin-bottom:2.5rem;letter-spacing:1px}
+.nl-form{display:flex;gap:0;max-width:500px;margin:0 auto}
+.nl-input{
+flex:1;background:var(--dark);border:1px solid rgba(245,245,245,0.1);
+border-right:none;color:var(--text);padding:0.9rem 1.2rem;
+font-family:'Inter',sans-serif;font-size:0.8rem;outline:none;
+}
+.nl-input::placeholder{color:var(--fog)}
+.nl-input:focus{border-color:rgba(179,18,23,0.5)}
+.nl-btn{
+background:var(--red);color:white;border:none;padding:0.9rem 1.5rem;
+font-size:0.65rem;letter-spacing:3px;text-transform:uppercase;cursor:pointer;
+font-family:'Inter',sans-serif;font-weight:600;white-space:nowrap;
+transition:background 0.3s;
+}
+.nl-btn:hover{background:var(--mred)}
+.warning-text{font-size:0.6rem;letter-spacing:2px;color:rgba(179,18,23,0.5);margin-top:1rem}
+
+/* FOOTER */
+footer{
+background:var(--deep);border-top:1px solid rgba(179,18,23,0.1);
+padding:4rem 3rem 2rem;position:relative;overflow:hidden;
+}
+footer::before{
+content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+width:80%;height:1px;background:linear-gradient(90deg,transparent,rgba(179,18,23,0.3),transparent);
+}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem;margin-bottom:3rem}
+.footer-brand .logo-text{
+font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:4px;margin-bottom:0.5rem;
+}
+.footer-brand .logo-text span{color:var(--red)}
+.footer-brand p{font-size:0.75rem;color:var(--fog);line-height:1.7;margin-bottom:1rem}
+.footer-tagline{font-size:0.6rem;letter-spacing:3px;color:rgba(179,18,23,0.6);text-transform:uppercase}
+.footer-col h4{
+font-size:0.6rem;letter-spacing:3px;text-transform:uppercase;color:var(--red);
+margin-bottom:1rem;
+}
+.footer-col ul{list-style:none}
+.footer-col ul li{margin-bottom:0.6rem}
+.footer-col ul li a{
+font-size:0.75rem;color:var(--fog);text-decoration:none;transition:color 0.3s;
+}
+.footer-col ul li a:hover{color:var(--text)}
+.footer-bottom{
+display:flex;justify-content:space-between;align-items:center;
+padding-top:2rem;border-top:1px solid rgba(245,245,245,0.05);
+}
+.footer-bottom p{font-size:0.65rem;color:rgba(95,95,95,0.6);letter-spacing:1px}
+.disclaimer{font-size:0.6rem;color:rgba(95,95,95,0.4);max-width:400px;text-align:right;line-height:1.5}
+.social-links{display:flex;gap:1rem;margin-top:1rem}
+.social-links a{
+font-size:0.55rem;letter-spacing:2px;text-transform:uppercase;color:var(--fog);
+text-decoration:none;border:1px solid rgba(95,95,95,0.3);padding:0.3rem 0.7rem;
+transition:all 0.3s;
+}
+.social-links a:hover{border-color:var(--red);color:var(--red)}
+.more-stories{
+text-align:center;font-size:0.65rem;letter-spacing:3px;text-transform:uppercase;
+color:rgba(95,95,95,0.4);margin-top:2rem;padding-top:1.5rem;border-top:1px solid rgba(245,245,245,0.03);
+}
+
+/* CASE VISUALS (colored gradients since no real images) */
+.c1-bg{background:linear-gradient(135deg,#1a0305 0%,#2d0a0c 50%,#0d0305 100%)}
+.c2-bg{background:linear-gradient(135deg,#050810 0%,#0a0d1a 50%,#050508 100%)}
+.c3-bg{background:linear-gradient(135deg,#0f0805 0%,#1a1005 50%,#080505 100%)}
+.c4-bg{background:linear-gradient(135deg,#050d0a 0%,#08150f 50%,#050808 100%)}
+.c5-bg{background:linear-gradient(135deg,#0d0510 0%,#150a1a 50%,#080508 100%)}
+.c6-bg{background:linear-gradient(135deg,#100505 0%,#1a0808 50%,#050505 100%)}
+
+.case-num{
+position:absolute;top:1rem;right:1rem;
+font-family:'Bebas Neue',sans-serif;font-size:4rem;color:rgba(179,18,23,0.1);
+line-height:1;
+}
+.case-icon{
+position:absolute;top:50%;left:50%;transform:translate(-50%,-60%);
+width:60px;height:60px;border:1px solid rgba(179,18,23,0.2);border-radius:50%;
+display:flex;align-items:center;justify-content:center;
+font-size:1.5rem;opacity:0.4;
+}
+
+/* MOBILE */
+@media(max-width:900px){
+nav{padding:1rem 1.5rem}
+.nav-links{display:none}
+.nav-cta{display:none}
+.hamburger{display:flex}
+section{padding:4rem 1.5rem}
+.hero-title{font-size:clamp(4rem,18vw,8rem)}
+.latest-grid{grid-template-columns:1fr;gap:2rem}
+.cases-grid{grid-template-columns:repeat(2,1fr);gap:1rem}
+.timeline::before{left:1.5rem}
+.tl-item{grid-template-columns:40px 1fr}
+.tl-item:nth-child(even) .tl-content,
+.tl-item:nth-child(odd) .tl-content{grid-column:2;text-align:left}
+.tl-item:nth-child(even) .tl-empty,
+.tl-item:nth-child(odd) .tl-empty{display:none}
+.tl-year{grid-column:1;font-size:1rem}
+.about-grid{grid-template-columns:1fr}
+.footer-grid{grid-template-columns:1fr 1fr;gap:2rem}
+.footer-bottom{flex-direction:column;gap:1rem;text-align:center}
+.disclaimer{text-align:center;max-width:100%}
+.nl-form{flex-direction:column}
+.nl-input{border-right:1px solid rgba(245,245,245,0.1);border-bottom:none}
+.stats-row{gap:1.5rem}
+}
+@media(max-width:600px){
+.cases-grid{grid-template-columns:1fr}
+.footer-grid{grid-template-columns:1fr}
+.hero{min-height:100svh}
+}
+</style>
+
+<!-- NAV -->
+<nav id="navbar">
+<a href="#" class="nav-logo">
+<div class="nav-logo-img">RE</div>
+<div class="nav-logo-text">RED <span>EYES</span></div>
+</a>
+<ul class="nav-links">
+<li><a href="#">Home</a></li>
+<li><a href="#">Cases</a></li>
+<li><a href="#">Unsolved</a></li>
+<li><a href="#">Documentaries</a></li>
+<li><a href="#">About</a></li>
+<li><a href="#">Contact</a></li>
+</ul>
+<button class="nav-cta">⬤ Latest Case</button>
+<div class="hamburger" id="ham"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+<div class="hero-bg"></div>
+<div class="hero-img-overlay"></div>
+<div class="hero-overlay"></div>
+<div class="fog-layer"></div>
+<div class="hero-red-glow"></div>
+<div class="police-lights"></div>
+<div class="hero-content">
+<p class="hero-eyebrow">◆ India's Darkest True Crime Universe ◆</p>
+<h1 class="hero-title">RED<span>EYES</span></h1>
+<p class="hero-sub">True Crime Stories</p>
+<p class="hero-tagline">Mysteries &nbsp;•&nbsp; Unsolved Cases &nbsp;•&nbsp; Psychological Horror</p>
+<div class="hero-btns">
+<button class="btn-primary">Enter the Files</button>
+<button class="btn-secondary">Watch Stories</button>
+</div>
+</div>
+<div class="hero-scroll">
+<div class="scroll-line"></div>
+<span>Scroll</span>
+</div>
+</section>
+
+<!-- LATEST EPISODE -->
+<section class="latest" id="latest">
+<div class="section-label">◆ New Episode</div>
+<div class="latest-grid">
+<div>
+<div class="latest-badge">Episode 01 — Season 1</div>
+<h2 class="latest-title">Burari Deaths:<br>The Discovery</h2>
+<p class="latest-desc">"Delhi ki ek normal subah… jo India ke sabse disturbing mystery case me badal gayi."</p>
+<p class="latest-desc-hi">A family of eleven found dead in their North Delhi home. Blindfolded. Bound. In silence. The city never slept the same again.</p>
+<div class="latest-meta">
+<div class="meta-item">Duration<span>48 min</span></div>
+<div class="meta-item">Year<span>2018</span></div>
+<div class="meta-item">Category<span>Psychological</span></div>
+</div>
+<button class="btn-primary">▶ &nbsp;Watch Part 1</button>
+</div>
+<div class="latest-visual">
+<div class="latest-visual-bg"></div>
+<div class="latest-visual-num">01</div>
+<div class="latest-visual-overlay"></div>
+<div class="ep-number">EP 01</div>
+<div class="play-btn"></div>
+<div class="latest-visual-title">Burari Deaths: The Discovery</div>
+</div>
+</div>
+</section>
+
+<!-- FEATURED CASES -->
+<section class="cases" id="cases">
+<div class="section-label">◆ Active Case Files</div>
+<h2 class="section-title">Dark Files</h2>
+<div class="cases-grid">
+
+<div class="case-card">
+<div class="case-thumb c1-bg case-thumb-bg"></div>
+<div class="case-glow"></div>
+<div class="case-overlay"></div>
+<div class="case-num">01</div>
+<div class="case-icon">☠</div>
+<div class="case-content">
+<div class="case-cat">◆ Mass Death</div>
+<div class="case-title">Burari Deaths</div>
+<div class="case-teaser">11 members of the Bhatia family found dead — doors locked from inside. No killer. No motive. Just a notebook.</div>
+<div class="case-footer">
+<span class="case-duration">▸ 48 MIN</span>
+<button class="open-file">Open File</button>
+</div>
+</div>
+</div>
+
+<div class="case-card">
+<div class="case-thumb c2-bg case-thumb-bg"></div>
+<div class="case-glow"></div>
+<div class="case-overlay"></div>
+<div class="case-num">02</div>
+<div class="case-icon">🔪</div>
+<div class="case-content">
+<div class="case-cat">◆ Unsolved Murder</div>
+<div class="case-title">Aarushi Talwar</div>
+<div class="case-teaser">A 14-year-old found dead in her bedroom. Her parents convicted. Then acquitted. The real killer: still unknown.</div>
+<div class="case-footer">
+<span class="case-duration">▸ 62 MIN</span>
+<button class="open-file">Open File</button>
+</div>
+</div>
+</div>
+
+<div class="case-card">
+<div class="case-thumb c3-bg case-thumb-bg"></div>
+<div class="case-glow"></div>
+<div class="case-overlay"></div>
+<div class="case-num">03</div>
+<div class="case-icon">⚗</div>
+<div class="case-content">
+<div class="case-cat">◆ Serial Killer</div>
+<div class="case-title">Nithari Killings</div>
+<div class="case-teaser">Children vanished from Noida's streets. Behind one wall — bones. Behind one man — a monster.</div>
+<div class="case-footer">
+<span class="case-duration">▸ 55 MIN</span>
+<button class="open-file">Open File</button>
+</div>
+</div>
+</div>
+
+<div class="case-card">
+<div class="case-thumb c4-bg case-thumb-bg"></div>
+<div class="case-glow"></div>
+<div class="case-overlay"></div>
+<div class="case-num">04</div>
+<div class="case-icon">👁</div>
+<div class="case-content">
+<div class="case-cat">◆ Cult Crime</div>
+<div class="case-title">Stone Man Murders</div>
+<div class="case-teaser">Mumbai. Calcutta. 1983–88. A killer who left no face, no weapon, no witness. Only sleeping victims who never woke.</div>
+<div class="case-footer">
+<span class="case-duration">▸ 41 MIN</span>
+<button class="open-file">Open File</button>
+</div>
+</div>
+</div>
+
+<div class="case-card">
+<div class="case-thumb c5-bg case-thumb-bg"></div>
+<div class="case-glow"></div>
+<div class="case-overlay"></div>
+<div class="case-num">05</div>
+<div class="case-icon">🕯</div>
+<div class="case-content">
+<div class="case-cat">◆ Disappearance</div>
+<div class="case-title">Sushil Sharma</div>
+<div class="case-teaser">The Tandoor Murder. A politician. His wife. A hotel kitchen. And a night that changed Delhi politics forever.</div>
+<div class="case-footer">
+<span class="case-duration">▸ 38 MIN</span>
+<button class="open-file">Open File</button>
+</div>
+</div>
+</div>
+
+<div class="case-card">
+<div class="case-thumb c6-bg case-thumb-bg"></div>
+<div class="case-glow"></div>
+<div class="case-overlay"></div>
+<div class="case-num">06</div>
+<div class="case-icon">⚡</div>
+<div class="case-content">
+<div class="case-cat">◆ Psychological</div>
+<div class="case-title">Bhangarh Fort</div>
+<div class="case-teaser">India's most haunted location. Three unexplained deaths in one night. Government warning signs. No answers.</div>
+<div class="case-footer">
+<span class="case-duration">▸ 29 MIN</span>
+<button class="open-file">Open File</button>
+</div>
+</div>
+</div>
+
+</div>
+</section>
+
+<!-- TIMELINE -->
+<section class="timeline" id="timeline">
+<div class="police-tape"><span class="tape-text">DO NOT CROSS — RED EYES — DO NOT CROSS — CRIME SCENE — DO NOT CROSS — RED EYES — DO NOT CROSS — CRIME SCENE — DO NOT CROSS — RED EYES — DO NOT CROSS — CRIME SCENE — </span></div>
+<div class="section-label">◆ Case Timeline</div>
+<h2 class="section-title">Dark History</h2>
+<div class="tl-items">
+
+<div class="tl-item">
+<div class="tl-content">
+<div class="tl-case-name">Stoneman Murders</div>
+<div class="tl-desc">Mumbai's mysterious serial killer strikes 12 homeless victims. Police baffled. Case never solved.</div>
+<div class="tl-tag">Unsolved</div>
+</div>
+<div class="tl-year">1983</div>
+<div></div>
+</div>
+
+<div class="tl-item">
+<div></div>
+<div class="tl-year">1995</div>
+<div class="tl-content">
+<div class="tl-case-name">Tandoor Murder</div>
+<div class="tl-desc">Naina Sahni found in a hotel tandoor. Her husband — a powerful politician. Delhi never forgot.</div>
+<div class="tl-tag">Convicted</div>
+</div>
+</div>
+
+<div class="tl-item">
+<div class="tl-content">
+<div class="tl-case-name">Nithari Killings</div>
+<div class="tl-desc">Children disappear from Noida. Human remains found behind D-5 Mahagun Villa. Nation horrified.</div>
+<div class="tl-tag">Partial Justice</div>
+</div>
+<div class="tl-year">2006</div>
+<div></div>
+</div>
+
+<div class="tl-item">
+<div></div>
+<div class="tl-year">2008</div>
+<div class="tl-content">
+<div class="tl-case-name">Aarushi Talwar Murder</div>
+<div class="tl-desc">Double murder. A daughter and a servant. Parents convicted then acquitted. Truth still buried.</div>
+<div class="tl-tag">Unsolved</div>
+</div>
+</div>
+
+<div class="tl-item">
+<div class="tl-content">
+<div class="tl-case-name">Burari Deaths</div>
+<div class="tl-desc">11 dead in North Delhi. Ritualistic. Collective. Voluntary? The case shook India's psyche forever.</div>
+<div class="tl-tag">Closed — No Killer</div>
+</div>
+<div class="tl-year">2018</div>
+<div></div>
+</div>
+
+</div>
+</section>
+
+<!-- QUOTE SECTION -->
+<section class="quote-section" id="quotes">
+<div class="quote-fog"></div>
+<span class="quote-line">11 DEAD.</span>
+<span class="quote-line red">NO KILLER.</span>
+<span class="quote-line">JUST</span>
+<span class="quote-line red">SILENCE.</span>
+<p class="quote-sub">— Burari, Delhi, 2018</p>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+<div class="section-label">◆ Who We Are</div>
+<div class="about-grid">
+<div class="about-logo-area">
+<div class="about-logo-big">
+<div class="about-logo-inner">RE</div>
+</div>
+<div class="about-brand">RED <span style="color:var(--red)">EYES</span></div>
+<div class="social-links">
+<a href="#">YouTube</a>
+<a href="#">Instagram</a>
+<a href="#">Spotify</a>
+</div>
+</div>
+<div class="about-text">
+<h2 class="section-title" style="font-size:2.5rem">India's Darkest<br>True Crime Universe</h2>
+<p>Red Eyes is India's most immersive true crime documentary platform. We dig into the cases that kept India awake — unsolved murders, psychological enigmas, and disturbing crimes that the mainstream media never fully explored.</p>
+<p>Every story is researched, reconstructed, and told with cinematic precision. We don't sensationalise — we investigate. We don't judge — we uncover.</p>
+<p style="color:var(--red);font-size:0.8rem;letter-spacing:2px;font-weight:600">MYSTERIES • PSYCHOLOGICAL HORROR • UNSOLVED CASES</p>
+<div class="stats-row">
+<div class="stat">
+<div class="stat-num">47+</div>
+<div class="stat-label">Cases Investigated</div>
+</div>
+<div class="stat">
+<div class="stat-num">12M</div>
+<div class="stat-label">Views</div>
+</div>
+<div class="stat">
+<div class="stat-num">3</div>
+<div class="stat-label">Seasons</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="newsletter" id="follow">
+<div class="section-label" style="justify-content:center;max-width:none">◆ Stay In The Dark ◆</div>
+<h2 class="nl-title">New Cases.<br>Every Week.</h2>
+<p class="nl-sub">Subscribe to get notified when the next file is opened. No spam. Just darkness.</p>
+<div class="nl-form">
+<input class="nl-input" type="email" placeholder="your@email.com">
+<button class="nl-btn">Subscribe</button>
+</div>
+<p class="warning-text">⚠ Content may disturb. Viewer discretion advised.</p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+<div class="footer-grid">
+<div class="footer-brand">
+<div class="logo-text">RED <span>EYES</span></div>
+<p>India's darkest true crime stories. Mysteries • Psychological Horror • Unsolved Cases. We go where others don't dare.</p>
+<div class="footer-tagline">More stories coming soon…</div>
+</div>
+<div class="footer-col">
+<h4>Navigate</h4>
+<ul>
+<li><a href="#">Home</a></li>
+<li><a href="#">Case Files</a></li>
+<li><a href="#">Unsolved</a></li>
+<li><a href="#">Documentaries</a></li>
+</ul>
+</div>
+<div class="footer-col">
+<h4>Cases</h4>
+<ul>
+<li><a href="#">Burari Deaths</a></li>
+<li><a href="#">Aarushi Talwar</a></li>
+<li><a href="#">Nithari Killings</a></li>
+<li><a href="#">Stone Man</a></li>
+</ul>
+</div>
+<div class="footer-col">
+<h4>Connect</h4>
+<ul>
+<li><a href="#">YouTube</a></li>
+<li><a href="#">Instagram</a></li>
+<li><a href="#">Spotify Podcast</a></li>
+<li><a href="#">Contact Us</a></li>
+</ul>
+</div>
+</div>
+<div class="footer-bottom">
+<p>© 2025 Red Eyes. All rights reserved.</p>
+<p class="disclaimer">All cases presented are based on public records and investigative journalism. Red Eyes does not promote violence or criminal activity. Content is for informational and documentary purposes only.</p>
+</div>
+<div class="more-stories">◆ The next file is being prepared. Stay alert. ◆</div>
+</footer>
+
+<script>
+const nav=document.getElementById('navbar');
+window.addEventListener('scroll',()=>{
+nav.classList.toggle('scrolled',window.scrollY>80);
+});
+
+const ham=document.getElementById('ham');
+let mOpen=false;
+ham.addEventListener('click',()=>{
+mOpen=!mOpen;
+ham.querySelectorAll('span').forEach((s,i)=>{
+if(mOpen){
+if(i===0)s.style.transform='translateY(7px) rotate(45deg)';
+if(i===1)s.style.opacity='0';
+if(i===2)s.style.transform='translateY(-7px) rotate(-45deg)';
+}else{
+s.style.transform='';s.style.opacity='';
+}
+});
+});
+
+const cards=document.querySelectorAll('.case-card');
+cards.forEach(card=>{
+card.addEventListener('mousemove',e=>{
+const r=card.getBoundingClientRect();
+const x=(e.clientX-r.left)/r.width-0.5;
+const y=(e.clientY-r.top)/r.height-0.5;
+card.style.transform=`translateY(-6px) rotateY(${x*6}deg) rotateX(${-y*4}deg)`;
+});
+card.addEventListener('mouseleave',()=>{
+card.style.transform='';
+});
+});
+
+const tls=document.querySelectorAll('.tl-content');
+const obs=new IntersectionObserver(entries=>{
+entries.forEach(e=>{
+if(e.isIntersecting){
+e.target.style.borderColor='rgba(179,18,23,0.4)';
+e.target.style.background='rgba(26,26,26,0.95)';
+}
+});
+},{threshold:0.5});
+tls.forEach(t=>obs.observe(t));
+
+const quotes=document.querySelectorAll('.quote-line');
+let qObs=new IntersectionObserver(entries=>{
+entries.forEach((e,i)=>{
+if(e.isIntersecting){
+setTimeout(()=>{
+e.target.style.transition='all 0.8s ease';
+e.target.style.webkitTextStrokeColor=e.target.classList.contains('red')?'rgba(179,18,23,0.7)':'rgba(245,245,245,0.4)';
+},i*200);
+}
+});
+},{threshold:0.3});
+quotes.forEach(q=>qObs.observe(q));
+
+let lastY=0;
+let rafId;
+function parallaxHero(){
+const y=window.scrollY;
+const hero=document.querySelector('.hero-img-overlay');
+const heroContent=document.querySelector('.hero-content');
+if(hero&&y<window.innerHeight){
+hero.style.transform=`scale(${1+y*0.00008}) translateY(${y*0.3}px)`;
+heroContent.style.transform=`translateY(${y*0.4}px)`;
+heroContent.style.opacity=`${1-y/500}`;
+}
+lastY=y;
+rafId=requestAnimationFrame(parallaxHero);
+}
+parallaxHero();
+</script>
